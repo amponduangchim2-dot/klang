@@ -1,0 +1,30 @@
+{
+  "name": "klang-audio",
+  "productName": "Klang Audio",
+  "version": "0.1.0",
+  "description": "Klang Audio for Windows: music player with EQ, in the Klang design.",
+  "main": "main.js",
+  "author": "Klang Audio",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "music-metadata": "7.14.0"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "app.klang.desktop",
+    "productName": "Klang Audio",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "win": { "icon": "build/icon.ico" },
+    "portable": { "artifactName": "Klang-Audio-${version}-portable.exe" },
+    "nsis": { "artifactName": "Klang-Audio-${version}-setup.exe", "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' klang: blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'">
+<title>Klang Audio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<div class="device">
+<header>
+  <div class="brand"><b>klang</b><span>audio</span></div>
+  <div class="search" role="search">
+    <label for="q" class="sr">ค้นหา</label>
+    <input id="q" placeholder="ค้นหาเพลงหรือศิลปินในคลัง" autocomplete="off">
+    <button id="qgo" class="redkey" style="width:52px;height:44px" aria-label="ค้นหา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+  </div>
+  <div class="winkeys">
+    <button class="key" data-win="min" aria-label="ย่อหน้าต่าง"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 10h10" stroke="#000" stroke-width="2"/></svg></button>
+    <button class="key" data-win="max" aria-label="ขยายหน้าต่าง"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/></svg></button>
+    <button class="key" data-win="close" aria-label="ปิด"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="#000" stroke-width="2"/></svg></button>
+  </div>
+</header>
+<div class="body">
+<nav aria-label="โหมด">
+  <span class="cap">โหมด</span>
+  <button class="key" data-mode="player"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>เครื่องเล่น</button>
+  <button class="key" data-mode="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>คลังเพลง</button>
+  <button class="key" data-mode="youtube"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>ยูทูป</button>
+  <button class="key" data-mode="web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>เว็บ</button>
+  <button class="key" data-mode="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>ตัวเลือก</button>
+  <div class="note">ลากไฟล์หรือโฟลเดอร์เพลงมาวางในหน้าต่างนี้ได้<br>ปรับเสียงให้เท่ากัน: <b id="levelNote">เปิด</b></div>
+</nav>
+
+<main>
+<section id="v-player">
+  <div class="tile">
+    <div class="oled">
+      <div class="top"><span id="status">คิวว่าง</span><span class="st" id="fmt">หยุด</span></div>
+      <div class="mid">
+        <div style="min-width:0;flex:1"><div class="ttl" id="title">ยังไม่มีเพลง</div><div class="sub" id="artist">เพิ่มโฟลเดอร์เพลงในคลังเพลง หรือลากไฟล์มาวาง</div></div>
+        <div class="time"><span id="tnow" style="color:#fff;font-size:42px">0:00</span><span> / <span id="tdur" style="font-size:21px">0:00</span></span></div>
+      </div>
+      <canvas id="meter" aria-hidden="true"></canvas>
+    </div>
+    <label for="seek" class="sr">ตำแหน่งเพลง</label>
+    <input id="seek" type="range" min="0" max="1" step="0.1" value="0">
+    <div class="transport">
+      <button class="key round" id="shuffle" aria-pressed="false" aria-label="สุ่ม"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+      <button class="key round" id="prev" aria-label="เพลงก่อนหน้า"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="#000" stroke-width="2.4"/><path d="M19 5 8 12l11 7z" fill="#000"/></svg></button>
+      <button class="key round big" id="play" aria-label="เล่น"><svg id="icoPlay" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg><svg id="icoPause" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="#fff"/></svg></button>
+      <button class="key round" id="next" aria-label="เพลงถัดไป"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="#000" stroke-width="2.4"/><path d="M5 5l11 7-11 7z" fill="#000"/></svg></button>
+      <button class="key round on" id="repeat" aria-label="เล่นซ้ำ: ทั้งคิว"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg><span id="rep1"></span></button>
+      <div class="vol">
+        <div class="knob" aria-hidden="true"><i id="knob"></i></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><label for="vol">ความดัง <b id="volN">70</b></label><input id="vol" type="range" min="0" max="100" value="70"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tile" style="padding:16px 20px">
+    <div class="eqhead"><span class="t">อีควอไลเซอร์ <span>· ลากแต่ละย่านขึ้นลงได้ ±12 dB</span></span><div class="presets" id="presets"></div></div>
+    <div class="eq" id="eq"></div>
+  </div>
+</section>
+
+<section id="v-library" class="tile page" hidden>
+  <h2>คลังเพลง</h2>
+  <div class="bar">
+    <button class="key" id="addFolder">เพิ่มโฟลเดอร์เพลง</button>
+    <button class="key" id="addFiles">เพิ่มไฟล์</button>
+    <button class="key" id="playAll">เล่นทั้งหมด</button>
+    <span id="libInfo" style="color:var(--ink2);font-size:14px"></span>
+  </div>
+  <div class="lib"><div class="list" id="libList"></div></div>
+</section>
+
+<section id="v-later" class="tile page" hidden>
+  <h2 id="laterTitle"></h2>
+  <div class="black" id="laterText"></div>
+</section>
+
+<section id="v-settings" class="tile page" hidden>
+  <h2>ตัวเลือก</h2>
+  <div class="setting"><div><div class="k">ปรับเสียงให้ดังเท่ากัน</div><div class="d">เพลงที่อัดมาดังไม่เท่ากันจะถูกปรับให้ใกล้กัน</div></div><button class="key" id="levelKey" aria-pressed="true">เปิด</button></div>
+  <div class="setting"><div><div class="k">โฟลเดอร์เพลง</div><div class="d" id="dirs">ยังไม่มี</div></div><button class="key" id="rescan">สแกนใหม่</button></div>
+  <div class="setting"><div><div class="k">ล้างคลังเพลง</div><div class="d">เอาเพลงทั้งหมดออกจากแอป (ไฟล์ในเครื่องไม่หาย)</div></div><button class="key" id="clearLib">ล้าง</button></div>
+  <div class="setting"><div><div class="k">เวอร์ชัน</div><div class="d">Klang Audio for Windows · ทดลอง 0.1.0</div></div></div>
+</section>
+</main>
+
+<aside aria-label="คิวเพลง">
+  <div class="head"><b>คิวเพลง</b><span id="qInfo">0 เพลง</span></div>
+  <div class="list" id="queue"></div>
+</aside>
+</div>
+</div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<div class="toast" id="toast" role="status"></div>
+<div class="drop" id="drop">วางเพื่อเพิ่มเข้าคลังเพลง</div>
+<script src="app.js"></script>
+</body>
+</html>
